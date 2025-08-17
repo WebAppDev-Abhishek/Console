@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Backend Developer Portfolio</title>
+</head>
+<body>
+    <!--
+        This body content serves as a guide for the user to open the console.
+        The entire portfolio is rendered within the browser's developer console.
+    -->
+    <h1 style="font-family: 'Inter', sans-serif;">Backend Developer Portfolio</h1>
+    <p style="font-family: 'Inter', sans-serif;">This portfolio exists entirely in your browser's console. Please open your developer tools (F12 or Ctrl+Shift+I) and navigate to the 'Console' tab to view it.</p>
+
+    <script>
+        // --- Global Styles for Console Text ---
+        // These styles are used to color and format the console output,
+        // mimicking a code editor's syntax highlighting.
+        const styles = {
+            keyword: 'color: #D36A31;', // Orange-red for keywords like 'const', 'function'
+            variable: 'color: #9C96E2;', // Blue-purple for variable names
+            string: 'color: #79A348;', // Green for string literals
+            comment: 'color: #75715E;', // Grey for comments
+            number: 'color: #AE81FF;', // Purple for numbers
+            link: 'color: #61A3FF; text-decoration: underline;', // Blue for links
+            sectionTitle: 'color: #E6DB74; font-weight: bold;', // Yellow for section titles
+            text: 'color: #F8F8F2;', // Light gray for general text
+            bg: 'background-color: #272822; color: #F8F4F2; font-family: monospace; padding: 5px; border-radius: 5px;', // Dark background for the whole thing
+            // Specific styles for network traffic
+            httpStatus: {
+                200: 'color: #A6E22E;', // Green
+                400: 'color: #FD971F;', // Orange
+                500: 'color: #F92672;', // Red
+            },
+            protocol: {
+                HTTP: 'color: #E6DB74;',
+                HTTPS: 'color: #A6E22E;',
+                TCP: 'color: #66D9EF;',
+                UDP: 'color: #AE81FF;',
+                IP: 'color: #F92672;',
+                DNS: 'color: #FD971F;',
+            },
+            loader: 'color: #66D9EF;', // Blue for the loader dots
+            ascii: 'color: #66D9EF;', // Blue for the ASCII art
+            interactive: 'color: #FD971F; font-weight: bold;' // Orange for interactive commands
+        };
+
+        /**
+         * Simple function to log a single string with a specified style.
+         * @param {string} text - The text to log.
+         * @param {string} style - The CSS style string.
+         */
+        const log = (text, style) => {
+            console.log(`%c${text}`, style);
+        };
+        
+        /**
+         * Logs a message with multiple styled parts.
+         * @param {Array<Object>} parts - An array of objects, each with a 'text' and 'style' property.
+         */
+        const logStyled = (parts) => {
+            const formatString = parts.map(p => `%c${p.text}`).join('');
+            const stylesArray = parts.map(p => p.style);
+            console.log(formatString, ...stylesArray);
+        };
+
+        /**
+         * Displays a dot-based loading animation.
+         * @param {string} message - The base message to display.
+         * @param {number} duration - The duration of the animation in milliseconds.
+         * @param {Function} onComplete - A callback function to run after the animation completes.
+         */
+        const showLoader = (message, duration, onComplete) => {
+            let dots = '';
+            let intervalId = setInterval(() => {
+                dots = (dots.length < 3) ? dots + '.' : '';
+                console.clear();
+                logStyled([{ text: `${message}${dots}`, style: styles.loader }]);
+            }, 300);
+
+            setTimeout(() => {
+                clearInterval(intervalId);
+                console.clear();
+                onComplete();
+            }, duration);
+        };
+
+        /**
+         * Simulates a network of nodes animation.
+         * @param {number} duration - Duration of the animation in milliseconds.
+         * @param {Function} onComplete - Callback after animation.
+         */
+        const showNodesAnimation = (duration, onComplete) => {
+            const width = 80;
+            const height = 10;
+            const nodes = [];
+            const nodeCount = 10;
+            const nodeChars = ['●', '○', '+', '•'];
+
+            for (let i = 0; i < nodeCount; i++) {
+                nodes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.2,
+                    char: nodeChars[Math.floor(Math.random() * nodeChars.length)]
+                });
+            }
+
+            const frame = () => {
+                const grid = Array(height).fill(null).map(() => Array(width).fill(' '));
+                nodes.forEach(node => {
+                    node.x += node.vx;
+                    node.y += node.vy;
+                    if (node.x <= 0 || node.x >= width) node.vx *= -1;
+                    if (node.y <= 0 || node.y >= height) node.vy *= -1;
+                    const gridX = Math.floor(node.x);
+                    const gridY = Math.floor(node.y);
+                    if (gridY >= 0 && gridY < height && gridX >= 0 && gridX < width) {
+                        grid[gridY][gridX] = node.char;
+                    }
+                });
+                for (let i = 0; i < nodes.length; i++) {
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        const dist = Math.sqrt(Math.pow(nodes[i].x - nodes[j].x, 2) + Math.pow(nodes[i].y - nodes[j].y, 2));
+                        if (dist < 10) {
+                            const dx = nodes[j].x - nodes[i].x;
+                            const dy = nodes[j].y - nodes[i].y;
+                            const steps = Math.max(Math.abs(dx), Math.abs(dy));
+                            for (let k = 1; k <= steps; k++) {
+                                const lineX = Math.floor(nodes[i].x + (dx * k) / steps);
+                                const lineY = Math.floor(nodes[i].y + (dy * k) / steps);
+                                if (lineY >= 0 && lineY < height && lineX >= 0 && lineX < width) {
+                                    if (grid[lineY][lineX] === ' ') {
+                                        grid[lineY][lineX] = (Math.abs(dx) > Math.abs(dy)) ? '─' : '│';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                const name = "ABHISHEK";
+                const startX = Math.floor((width - name.length) / 2);
+                const startY = Math.floor(height / 2);
+                for (let i = 0; i < name.length; i++) {
+                    grid[startY][startX + i] = name[i];
+                }
+                console.clear();
+                grid.forEach(row => console.log(row.join('')));
+            };
+
+            const intervalId = setInterval(frame, 100);
+            setTimeout(() => {
+                clearInterval(intervalId);
+                onComplete();
+            }, duration);
+        };
+
+        /**
+         * Displays a simple ASCII cat animation.
+         * @param {number} duration - Duration of the animation.
+         * @param {Function} onComplete - Callback after animation.
+         */
+        const showCatAnimation = (duration, onComplete) => {
+            const frames = [
+                `
+  ^---^
+ | o o |
+ (  =  )
+  '---'
+                `,
+                `
+  ^---^
+ | . . |
+ (  -  )
+  '---'
+                `
+            ];
+            let frameIndex = 0;
+            const intervalId = setInterval(() => {
+                console.clear();
+                log(frames[frameIndex], styles.ascii);
+                frameIndex = (frameIndex + 1) % frames.length;
+            }, 500);
+
+            setTimeout(() => {
+                clearInterval(intervalId);
+                console.clear();
+                onComplete();
+            }, duration);
+        };
+        
+        /**
+         * Displays a text-based image of a backend.
+         */
+        const showBackendImage = () => {
+             const backendImage = `
+    +-----------------+
+    |  Client/Frontend |
+    +---------+-------+
+              |
+              V
++-------------+-------------+
+|    Load Balancer    |
++-------------+-------------+
+              |
+      +-------+-------+
+      |       |       |
+      V       V       V
++----+--+ +----+--+ +----+--+
+| API Server | | API Server | | API Server |
++----+--+ +----+--+ +----+--+
+              |
+              V
++-------------+-------------+
+|    Service/Database    |
++-------------+-------------+
+             `;
+            log(backendImage, styles.ascii);
+            log("\n\n", styles.text);
+        };
+
+        /**
+         * Simulates writing text with a typing effect.
+         * @param {string} text - The text to display.
+         * @param {string} style - The style to apply.
+         * @param {number} delay - Delay between each character.
+         */
+        const typeEffect = (text, style, delay = 10) => {
+            return new Promise(resolve => {
+                let fullText = '';
+                let charIndex = 0;
+                const interval = setInterval(() => {
+                    if (charIndex < text.length) {
+                        fullText += text[charIndex];
+                        console.clear();
+                        logStyled([{ text: fullText, style: style }]);
+                        charIndex++;
+                    } else {
+                        clearInterval(interval);
+                        resolve();
+                    }
+                }, delay);
+            });
+        };
+
+        // --- Portfolio Sections ---
+        // Each section is a separate function for clarity and modularity.
+
+        const displayHeader = () => {
+            logStyled([{ text: "const ", style: styles.keyword }, { text: "name = ", style: styles.variable }, { text: "'Abhishek';", style: styles.string }]);
+            logStyled([{ text: "const ", style: styles.keyword }, { text: "role = ", style: styles.variable }, { text: "'A passionate Backend Developer & Systems Architect';", style: styles.string }]);
+            logStyled([{ text: "const ", style: styles.keyword }, { text: "status = ", style: styles.variable }, { text: "'Available for new opportunities';", style: styles.string }]);
+            log("\n", styles.text);
+        };
+
+        const displayAboutMe = () => {
+            log("// --- About Me ---", styles.comment);
+            logStyled([{ text: "const ", style: styles.keyword }, { text: "bio = ", style: styles.variable }, { text: "'I am a backend developer with over 5 years of experience building robust and scalable web APIs and services. My passion lies in designing efficient database schemas, optimizing system performance, and ensuring a high level of security and reliability. I thrive on solving complex technical challenges and enjoy working with modern, distributed systems.'", style: styles.string }]);
+            log("\n", styles.text);
+        };
+
+        const displayWorkExperience = () => {
+            log("// --- Work Experience ---", styles.comment);
+            const work = [
+                {
+                    company: "Tech Solutions Inc.",
+                    role: "Senior Backend Engineer",
+                    duration: "2021 - Present",
+                    responsibilities: [
+                        "Architected and developed a suite of microservices for a large-scale SaaS platform.",
+                        "Implemented caching strategies using Redis to improve API response times by over 50%.",
+                        "Led the migration of a legacy monolithic application to a modern, containerized architecture.",
+                        "Designed and managed PostgreSQL database schemas and optimized complex queries."
+                    ]
+                },
+                {
+                    company: "Innovate Labs",
+                    role: "Backend Developer",
+                    duration: "2018 - 2021",
+                    responsibilities: [
+                        "Developed and maintained RESTful APIs for mobile and web clients using Node.js.",
+                        "Integrated third-party services for payments and analytics.",
+                        "Wrote unit and integration tests to ensure code quality and stability.",
+                        "Collaborated with frontend teams to define API requirements and data structures."
+                    ]
+                }
+            ];
+
+            work.forEach(job => {
+                logStyled([{ text: "const ", style: styles.keyword }, { text: job.company.replace(/\s+/g, ''), style: styles.variable }, { text: " = {", style: styles.text }]);
+                logStyled([{ text: "    company: ", style: styles.text }, { text: `'${job.company}'`, style: styles.string }, { text: ",", style: styles.text }]);
+                logStyled([{ text: "    position: ", style: styles.text }, { text: `'${job.role}'`, style: styles.string }, { text: ",", style: styles.text }]);
+                logStyled([{ text: "    duration: ", style: styles.text }, { text: `'${job.duration}'`, style: styles.string }, { text: ",", style: styles.text }]);
+                logStyled([{ text: "    responsibilities: ", style: styles.text }, { text: "[", style: styles.text }]);
+                job.responsibilities.forEach(resp => {
+                    logStyled([{ text: `        '${resp}'`, style: styles.string }, { text: ",", style: styles.text }]);
+                });
+                logStyled([{ text: "    ]", style: styles.text }]);
+                logStyled([{ text: "};", style: styles.text }]);
+                console.log('\n');
+            });
+        };
+        
+        const displayTechStack = async () => {
+            log("// --- Technical Stack ---", styles.comment);
+            const techStack = [
+                { name: "Node.js", description: "Backend runtime for building scalable and fast server-side applications." },
+                { name: "Python", description: "Versatile language for backend development, scripting, and data processing." },
+                { name: "Go", description: "Compiled, concurrent language ideal for building high-performance APIs and services." },
+                { name: "Express.js", description: "Minimalist web framework for Node.js to build robust APIs." },
+                { name: "Django", description: "High-level Python web framework that includes an ORM and admin panel." },
+                { name: "PostgreSQL", description: "Advanced open-source relational database with strong integrity and performance." },
+                { name: "MongoDB", description: "NoSQL, document database for flexible and scalable data storage." },
+                { name: "Redis", description: "In-memory data store used for caching, session management, and real-time analytics." },
+                { name: "Docker", description: "Containerization platform to package and deploy applications reliably." },
+                { name: "Kubernetes", description: "Open-source system for automating deployment, scaling, and management of containerized applications." },
+                { name: "AWS", description: "Cloud services including EC2, Lambda, S3, and RDS for building scalable infrastructure." },
+                { name: "RESTful APIs", description: "Architectural style for designing networked applications." }
+            ];
+
+            for (const tech of techStack) {
+                logStyled([{ text: "const ", style: styles.keyword }, { text: tech.name.toLowerCase().replace(/[.\s-]/g, ''), style: styles.variable }, { text: " = {", style: styles.text }]);
+                logStyled([{ text: "    name: ", style: styles.text }, { text: `'${tech.name}'`, style: styles.string }]);
+                await new Promise(resolve => setTimeout(resolve, 50));
+                logStyled([{ text: "    description: ", style: styles.text }, { text: `'${tech.description}'`, style: styles.string }]);
+                await new Promise(resolve => setTimeout(resolve, 50));
+                logStyled([{ text: "};", style: styles.text }]);
+                console.log('\n');
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+        };
+
+        const displayProjects = () => {
+            log("// --- Projects ---", styles.comment);
+            const projects = [
+                { name: "Real-time Chat Service", tech: "Node.js, WebSocket, Redis, PostgreSQL", link: "https://github.com/my-chat-service" },
+                { name: "Microservices E-commerce API", tech: "Python, Django, Docker, RESTful API", link: "https://github.com/my-microservices-api" },
+                { name: "User Authentication System", tech: "Node.js, Express, JWT, MongoDB", link: "https://github.com/my-auth-system" },
+                { name: "Data Processing Pipeline", tech: "Python, Apache Kafka, Spark", link: "https://github.com/my-data-pipeline" }
+            ];
+
+            projects.forEach(p => {
+                logStyled([{ text: "const ", style: styles.keyword }, { text: p.name.replace(/\s+/g, '_'), style: styles.variable }, { text: " = {", style: styles.text }]);
+                logStyled([{ text: "    name: ", style: styles.text }, { text: `'${p.name}'`, style: styles.string }, { text: ",", style: styles.text }]);
+                logStyled([{ text: "    technologies: ", style: styles.text }, { text: `'${p.tech}'`, style: styles.string }, { text: ",", style: styles.text }]);
+                logStyled([{ text: "    github: ", style: styles.text }, { text: `'${p.link}'`, style: styles.string }, { text: ",", style: styles.text }]);
+                logStyled([{ text: "};", style: styles.text }]);
+                console.log('\n');
+            });
+        };
+
+        const displayNetworkTraffic = () => {
+            log("// --- Live Network Traffic ---", styles.comment);
+            logStyled([{ text: "const ", style: styles.keyword }, { text: "trafficInterval = ", style: styles.variable }, { text: "setInterval", style: styles.text }, { text: "(", style: styles.text }, { text: "() => { ... }", style: styles.string }, { text: ", ", style: styles.text }, { text: "500", style: styles.number }, { text: ");", style: styles.text }]);
+            log("\n", styles.text);
+            const protocols = ["HTTP", "HTTPS", "TCP", "UDP", "IP", "DNS"];
+            const simulatePacket = () => {
+                const randomProtocol = protocols[Math.floor(Math.random() * protocols.length)];
+                const randomSrc = `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+                const randomDst = `203.0.113.${Math.floor(Math.random() * 255)}`;
+                const randomSize = Math.floor(Math.random() * 1000) + 50;
+                let protocolStyle = styles.text;
+                if (styles.protocol[randomProtocol]) {
+                    protocolStyle = `color: ${styles.protocol[randomProtocol]}; font-weight: bold;`;
+                }
+                logStyled([
+                    { text: `[${new Date().toLocaleTimeString()}] `, style: styles.comment },
+                    { text: "PROTO:", style: styles.text },
+                    { text: ` ${randomProtocol.padEnd(7)}`, style: protocolStyle },
+                    { text: " | SIZE:", style: styles.text },
+                    { text: ` ${String(randomSize).padEnd(5)}`, style: styles.number },
+                    { text: " bytes | SRC:", style: styles.text },
+                    { text: ` ${randomSrc}`, style: styles.string },
+                    { text: " | DST:", style: styles.text },
+                    { text: ` ${randomDst}`, style: styles.string }
+                ]);
+            };
+            let logCount = 0;
+            const maxLogs = 30;
+            const trafficInterval = setInterval(() => {
+                if (logCount < maxLogs) {
+                    simulatePacket();
+                    logCount++;
+                } else {
+                    clearInterval(trafficInterval);
+                    logStyled([{ text: "\n// Simulation finished. Type 'startTraffic()' to restart.\n", style: styles.comment }]);
+                }
+            }, 500);
+            window.startTraffic = () => {
+                 logCount = 0;
+                 console.clear();
+                 logStyled([{ text: "// Restarting traffic simulation...\n", style: styles.comment }]);
+                 const newInterval = setInterval(() => {
+                    if (logCount < maxLogs) {
+                        simulatePacket();
+                        logCount++;
+                    } else {
+                        clearInterval(newInterval);
+                        logStyled([{ text: "\n// Simulation finished. Type 'startTraffic()' to restart.\n", style: styles.comment }]);
+                    }
+                }, 500);
+            };
+            log("\n", styles.text);
+        };
+
+        const displayContact = () => {
+            log("// --- Contact ---", styles.comment);
+            logStyled([{ text: "const ", style: styles.keyword }, { text: "contactInfo = {", style: styles.variable }]);
+            logStyled([{ text: "    github: ", style: styles.text }, { text: `'https://github.com/WebAppDev-Abhishek'`, style: styles.string }, { text: ",", style: styles.text }]);
+            logStyled([{ text: "    email: ", style: styles.text }, { text: `'abhisheknodejsdeveloper@gmail.com'`, style: styles.string }, { text: ",", style: styles.text }]);
+            logStyled([{ text: "    linkedin: ", style: styles.text }, { text: `'https://www.linkedin.com/in/abhishek-nodejs-developer'`, style: styles.string }, { text: ",", style: styles.text }]);
+            logStyled([{ text: "};", style: styles.variable }]);
+            log("\n", styles.text);
+            logStyled([{ text: "// For collaborations or inquiries, send me an email:", style: styles.comment }]);
+            logStyled([{ text: `'mailto:' + contactInfo.email`, style: styles.link }]);
+            log("\n\n", styles.text);
+        };
+
+        /**
+         * A new function to display device and browser information.
+         */
+        const displaySystemInfo = () => {
+            log("// --- System Information ---", styles.comment);
+            logStyled([{ text: "const ", style: styles.keyword }, { text: "systemInfo = {", style: styles.variable }]);
+            logStyled([{ text: "    userAgent: ", style: styles.text }, { text: `'${navigator.userAgent}'`, style: styles.string }, { text: ",", style: styles.text }]);
+            logStyled([{ text: "    platform: ", style: styles.text }, { text: `'${navigator.platform}'`, style: styles.string }, { text: ",", style: styles.text }]);
+            logStyled([{ text: "    screenWidth: ", style: styles.text }, { text: `${window.screen.width}`, style: styles.number }, { text: ",", style: styles.text }]);
+            logStyled([{ text: "    screenHeight: ", style: styles.text }, { text: `${window.screen.height}`, style: styles.number }, { text: ",", style: styles.text }]);
+            logStyled([{ text: "    language: ", style: styles.text }, { text: `'${navigator.language}'`, style: styles.string }, { text: ",", style: styles.text }]);
+            logStyled([{ text: "};", style: styles.variable }]);
+            log("\n\n", styles.text);
+        };
+
+        /**
+         * A new function to add an interactive command prompt.
+         */
+        const displayInteractivePrompt = () => {
+            log("// --- Interactive Mode ---", styles.comment);
+            logStyled([{ text: "/*", style: styles.comment }]);
+            logStyled([{ text: " * You can interact with this portfolio by typing commands below.", style: styles.comment }]);
+            logStyled([{ text: " * Try typing 'help()' to see a list of commands.", style: styles.comment }]);
+            logStyled([{ text: " */", style: styles.comment }]);
+            log("\n", styles.text);
+            logStyled([{ text: "=> ", style: styles.interactive }, { text: "help()", style: styles.interactive }]);
+            
+            // Define global commands for the user to call
+            window.help = () => {
+                console.log('\n');
+                logStyled([{ text: "Available Commands:", style: styles.sectionTitle }]);
+                logStyled([{ text: "    help()            ", style: styles.interactive }, { text: "- Displays this help message.", style: styles.comment }]);
+                logStyled([{ text: "    show_projects()   ", style: styles.interactive }, { text: "- Shows a list of my projects.", style: styles.comment }]);
+                logStyled([{ text: "    get_contact_info()", style: styles.interactive }, { text: "- Displays my contact information.", style: styles.comment }]);
+                logStyled([{ text: "    startTraffic()    ", style: styles.interactive }, { text: "- Restarts the network traffic simulation.", style: styles.comment }]);
+                logStyled([{ text: "    clear()           ", style: styles.interactive }, { text: "- Clears the console.", style: styles.comment }]);
+                console.log('\n');
+            };
+
+            window.show_projects = () => {
+                console.clear();
+                displayProjects();
+                displayInteractivePrompt();
+            };
+
+            window.get_contact_info = () => {
+                console.clear();
+                displayContact();
+                displayInteractivePrompt();
+            };
+
+            window.clear = () => {
+                console.clear();
+            };
+        };
+
+        const startPortfolioDisplay = () => {
+            console.clear();
+            console.log("%c", styles.bg);
+            showBackendImage();
+            displayHeader();
+            displayAboutMe();
+            displayWorkExperience();
+            displayTechStack();
+            displayProjects();
+            displayNetworkTraffic();
+            displayContact();
+            displaySystemInfo(); // New function call
+            displayInteractivePrompt(); // New function call
+            logStyled([{ text: "\n\n", style: styles.text }]);
+        };
+
+        // Main execution flow
+        window.onload = () => {
+            showLoader("Installing dependencies. This may take a moment", 2000, () => {
+                showNodesAnimation(3000, () => {
+                    showCatAnimation(2000, startPortfolioDisplay);
+                });
+            });
+        };
+    </script>
+</body>
+</html>
